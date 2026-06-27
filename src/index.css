@@ -1,0 +1,281 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   DESIGN TOKENS — "The Terminal"
+   A quant trading terminal rendered as a portfolio.
+   Two semantic accents: P&L mint (gain) + Bloomberg amber (data).
+   ============================================================ */
+@theme {
+  /* — Surfaces (cool near-black, never pure #000 to avoid OLED smear) — */
+  --color-void: #05070a;
+  --color-void-2: #0a0e16;
+  --color-panel: #0b0f16;
+  --color-panel-2: #11161f;
+  --color-elevated: #161c27;
+
+  /* — Lines — */
+  --color-grid: rgba(255, 255, 255, 0.045);
+  --color-hair: rgba(255, 255, 255, 0.08);
+  --color-hair-strong: rgba(255, 255, 255, 0.14);
+
+  /* — Ink — */
+  --color-ink: #e8edf4;
+  --color-ink-dim: #8a94a6;
+  --color-ink-faint: #59616f;
+
+  /* — Accents (the language of P&L) — */
+  --color-mint: #2dd4a7;
+  --color-mint-bright: #4defc0;
+  --color-mint-deep: #16a37f;
+  --color-amber: #ffb020;
+  --color-amber-soft: #f5c97b;
+  --color-down: #ff5470;
+  --color-down-soft: #ff89a0;
+
+  /* — Type — */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* — Motion — */
+  --ease-term: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  * {
+    border-color: var(--color-hair);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto; /* Lenis owns smooth scroll */
+    background-color: var(--color-void);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-feature-settings: 'ss01', 'cv05';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-mint);
+    color: #05070a;
+  }
+
+  /* Mono numerals lock to tabular so live values never shift layout */
+  .font-mono,
+  code,
+  kbd {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum', 'zero';
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Visible, on-brand keyboard focus */
+  :focus-visible {
+    outline: 2px solid var(--color-mint);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Thin terminal scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-void);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-elevated);
+    border-radius: 999px;
+    border: 2px solid var(--color-void);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #232b3a;
+  }
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+@layer utilities {
+  /* Faint engineering grid behind sections */
+  .terminal-grid {
+    background-image:
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .terminal-grid-sm {
+    background-image:
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Radial vignette + dot field */
+  .dotfield {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .hairline {
+    border-color: var(--color-hair);
+  }
+
+  .glow-mint {
+    text-shadow: 0 0 18px rgba(45, 212, 167, 0.45);
+  }
+  .glow-amber {
+    text-shadow: 0 0 18px rgba(255, 176, 32, 0.4);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* The eyebrow label that recurs across the terminal */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  /* Glass panel surface */
+  .glass {
+    background: linear-gradient(180deg, rgba(22, 28, 39, 0.55), rgba(11, 15, 22, 0.65));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--color-hair);
+  }
+
+  /* Conic scanline sweep for hero panel */
+  .scanlines::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      rgba(255, 255, 255, 0.014) 3px,
+      transparent 4px
+    );
+    mix-blend-mode: overlay;
+  }
+
+  .mask-fade-r {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .mask-fade-y {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  }
+}
+
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+@keyframes ticker {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 167, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(45, 212, 167, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 167, 0);
+  }
+}
+
+@keyframes hue-drift {
+  0%, 100% {
+    opacity: 0.5;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(2%, -3%, 0) scale(1.06);
+  }
+}
+
+.animate-ticker {
+  animation: ticker 38s linear infinite;
+}
+.animate-ticker-rev {
+  animation: ticker 46s linear infinite reverse;
+}
+.caret {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1.02em;
+  transform: translateY(0.12em);
+  background: var(--color-mint);
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+.live-dot {
+  animation: pulse-dot 2.2s infinite;
+}
+.hue-blob {
+  animation: hue-drift 16s ease-in-out infinite;
+}
+
+/* ============================================================
+   ACCESSIBILITY — honor reduced motion everywhere
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-ticker,
+  .animate-ticker-rev {
+    animation: none !important;
+  }
+}
