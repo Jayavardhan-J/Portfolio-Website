@@ -34,8 +34,8 @@ export function Contact() {
           description="Open to mid–senior Quant, Backend, and Full-Stack roles — at exchanges, broking firms, and quant research shops that ship to real users."
         />
 
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
             <div className="font-mono text-xs text-mint">
               <Typewriter text="> open channel --to jayavardhan --priority high" />
             </div>
@@ -66,7 +66,7 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="space-y-3 lg:col-span-5">
+          <div className="min-w-0 space-y-3 lg:col-span-5">
             {channels.map((c, i) => {
               const Icon = c.icon
               const external = c.href.startsWith('http')
